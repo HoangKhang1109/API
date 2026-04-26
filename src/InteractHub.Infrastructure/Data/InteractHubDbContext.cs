@@ -19,6 +19,7 @@ namespace InteractHub.Infrastructure.Data
         public DbSet<Friendship> Friendships => Set<Friendship>();
         public DbSet<UserFollow> UserFollows => Set<UserFollow>();
         public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<PostReport> PostReports => Set<PostReport>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -133,6 +134,32 @@ namespace InteractHub.Infrastructure.Data
                     .WithMany()
                     .HasForeignKey(x => x.SenderId)
                     .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            builder.Entity<PostReport>(e =>
+            {
+                e.Property(x => x.Reason).HasMaxLength(500).IsRequired();
+                e.Property(x => x.Description).HasMaxLength(3000);
+                e.Property(x => x.ResolutionNote).HasMaxLength(3000);
+                e.Property(x => x.Status).HasDefaultValue(ReportStatus.Pending);
+                e.Property(x => x.CreatedOn).HasDefaultValueSql("NOW()");
+                e.HasIndex(x => new { x.PostId, x.Status, x.CreatedOn });
+                e.HasIndex(x => new { x.ReporterId, x.CreatedOn });
+
+                e.HasOne(x => x.Reporter)
+                    .WithMany()
+                    .HasForeignKey(x => x.ReporterId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(x => x.Processor)
+                    .WithMany()
+                    .HasForeignKey(x => x.ProcessedBy)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                e.HasOne(x => x.Post)
+                    .WithMany()
+                    .HasForeignKey(x => x.PostId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             ApplySoftDeleteQueryFilters(builder);

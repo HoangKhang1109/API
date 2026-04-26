@@ -13,6 +13,7 @@ namespace InteractHub.Application
             services.AddScoped<IFriendService, FriendService>();
             services.AddScoped<IProfileService, ProfileService>();
             services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<IReportService, ReportService>();
         }
     }
 }

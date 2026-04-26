@@ -488,7 +488,70 @@ Controller nay dung route goc: `api/Notification`.
 
 ---
 
-## 10. Phu luc loi theo module
+## 10. Module Report (Bao cao bai viet)
+
+Tat ca endpoint deu co `[Authorize]`.
+
+### 10.1 Tao report bai viet
+
+- `POST /api/Report/CreatePostReport`
+- Request (`CreatePostReportReq`):
+  - `postId: guid` (bat buoc)
+  - `reason: string` (bat buoc, khong rong sau trim)
+  - `description?: string`
+- Response `200` (`CreatePostReportRes`):
+  - `message: "Report bai viet thanh cong."`
+  - `data: PostReportDTO`
+- Loi:
+  - `400` neu request khong hop le, report trung pending, hoac tu report bai viet cua minh
+  - `404` neu khong tim thay bai viet
+
+### 10.2 Lay report cua chinh minh
+
+- `GET /api/Report/GetMyReports`
+- Response `200` (`GetPostReportsRes`):
+  - `data: PostReportDTO[]`
+
+### 10.3 Lay danh sach report dang cho xu ly
+
+- `GET /api/Report/GetPendingReports`
+- Response `200` (`GetPostReportsRes`):
+  - `data: PostReportDTO[]`
+
+### 10.4 Xu ly report
+
+- `PUT /api/Report/Process/{reportId}`
+- Request (`ProcessPostReportReq`):
+  - `shouldTakeAction: boolean`
+    - `true`: he thong mark report `Reviewed` va xoa mem bai viet bi report
+    - `false`: he thong mark report `Rejected`
+  - `resolutionNote?: string`
+- Response `200` (`ProcessPostReportRes`):
+  - `message: "Xu ly report thanh cong."`
+  - `data: PostReportDTO`
+- Loi:
+  - `400` neu report da duoc xu ly truoc do
+  - `404` neu khong tim thay report
+
+### 10.5 PostReportDTO
+
+- `id: guid`
+- `postId: guid`
+- `reporterId: guid`
+- `reporterName: string`
+- `reason: string`
+- `description?: string`
+- `status: number` (`1 = Pending`, `2 = Reviewed`, `3 = Rejected`)
+- `statusText: string`
+- `resolutionNote?: string`
+- `processedBy?: guid`
+- `processedByName?: string`
+- `processedOn?: datetimeoffset`
+- `createdOn: datetimeoffset`
+
+---
+
+## 11. Phu luc loi theo module
 
 ### User
 - `GetAllActiveUsers`: `401`, `500`
@@ -524,3 +587,9 @@ Controller nay dung route goc: `api/Notification`.
 - `GetUnreadCount`: `401`
 - `MarkAsRead`: `401`, `404`
 - `MarkAllAsRead`: `401`
+
+### Report
+- `CreatePostReport`: `401`, `400`, `404`
+- `GetMyReports`: `401`
+- `GetPendingReports`: `401`
+- `Process`: `401`, `400`, `404`
